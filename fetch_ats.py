@@ -40,7 +40,17 @@ ROLE_TERMS  = ["intern", "internship", "summer analyst"]
 TIME_TERMS  = ["2027", "summer"]
 FIELD_TERMS = ["software", "engineering", "technology", "data", "quant"]
 HARD_EXCLUDE = ["phd required", "ph.d. required", "phd-only", "phd only",
-                "doctorate required"]
+                "doctorate required", "doctoral required",
+                "masters required", "master's required", "ms required",
+                "msc required", "graduate degree required"]
+
+# Applied to the role TITLE only (not description) so a general undergrad posting
+# whose description incidentally mentions PhD/Masters as optional isn't dropped.
+TITLE_EXCLUDE = [
+    "phd", "ph.d.", "doctoral", "doctorate",
+    "master's", "masters", "msc", "m.s.",
+    "graduate research",
+]
 
 # Clear non-US markers. If a location matches one of these and has no US hint,
 # the posting is dropped.
@@ -88,7 +98,12 @@ def is_us_location(loc):
 
 def matches(title, text, loc):
     blob = (title + " " + text).lower()
+    title_lower = title.lower()
     if _contains_any(blob, HARD_EXCLUDE):
+        return False
+    # Exclude PhD/Masters roles by title — checked on title only so a general
+    # undergrad role whose description mentions grad degrees as optional isn't dropped.
+    if _contains_any(title_lower, TITLE_EXCLUDE):
         return False
     if not _contains_any(blob, ROLE_TERMS):
         return False
